@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.monochrome",
+  "name": "Monochrome",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Clean minimalist slate & frosty white",
+  "symbol": "circle.lefthalf.filled",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#EBEBEB",
+    "accentLight": "#FFFFFF",
+    "onAccent": "#000000"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#EBEBEB6B"
+  }
+}

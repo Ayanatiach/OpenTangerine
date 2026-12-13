@@ -128,7 +128,15 @@ Customize the look and feel from the menu bar or **Theme & Appearance Settings**
 - **True Liquid Glass & Emulated Glass**: Uses Apple's native Liquid Glass (`glassEffect`) on macOS 26+ (built with Swift 6.2+) for real refraction and adaptive tinting, and falls back to `NSVisualEffectView` behind-window blur with pointer-following specular rims and lens-edge highlights on macOS 13–15.
 - **Live macOS System Appearance Sync**: Every window and radial wheel follows macOS **Reduce Transparency**, **Increase Contrast**, **Reduce Motion**, **Light / Dark Mode**, and your **Mac Accent Color** live without manual sliders.
 - **Built-In Themes**: **Tangerine Sunset**, **Liquid Glass**, **Cyber Cyan**, **Neon Violet**, **Emerald Mint**, **Solar Gold**, and **Monochrome**.
-- **Community `.otheme` Theme Packs**: Drop `.otheme` folders (data-only `theme.json` packs) into `~/Library/Application Support/OpenTangerine/Themes/` or click **Install Theme…** in Settings — packs are validated safely and live-reloaded automatically.
+- **Community Theme Packs**: install themes other people made, or make your own (see **Community Themes** below).
+
+### 🧩 Community Themes
+
+- Themes are small data-only `.otheme` folders with a `theme.json` inside. No code, so they are safe to share.
+- Put a pack in `~/Library/Application Support/OpenTangerine/Themes/`, or click **Install Theme…** in Settings.
+- Edit `theme.json` and the app reloads it live, so you can watch your theme change as you type.
+- Packs that cannot load are listed in Settings with the reason.
+- Start from [`Themes/_template.otheme`](Themes/_template.otheme) and read the guide in [docs/THEMES.md](docs/THEMES.md).
 
 ### 🔄 In-App GitHub Auto-Updater (`⌘U`)
 
@@ -247,9 +255,18 @@ OpenTangerine/
 │   ├── BackgroundRemoval.swift       # Vision AI & Magic Wand flood fill background removal engine
 │   ├── Glass/                        # Liquid Glass & macOS 13–15 emulated backdrop/specular surfaces
 │   └── ThemeEngine/                  # SystemAppearance, ThemePack schema, built-ins & live registry
+├── Themes/                           # Built-in themes (.otheme), _template.otheme and the JSON schema
 ├── Assets/AppIcon.png                # 1024×1024 source icon (converted to .icns at package time)
-└── scripts/package_app.sh            # Builds & bundles OpenTangerine.app (universal arm64 + x86_64)
+├── scripts/
+│   ├── package_app.sh                # Builds & bundles OpenTangerine.app (universal arm64 + x86_64)
+│   └── validate_themes.py            # Validates theme packs against the schema
+├── docs/                             # THEMES.md (theme guide) and design notes
+└── .github/                          # CI workflow, issue and pull request templates
 ```
+
+## 🤝 Contributing
+
+Bug reports, features, docs and themes are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and see [docs/THEMES.md](docs/THEMES.md) to make a theme. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## 📄 License
 

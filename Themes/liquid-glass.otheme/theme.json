@@ -1,0 +1,22 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.liquid-glass",
+  "name": "Liquid Glass",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Apple Liquid Glass in your Mac's accent color",
+  "symbol": "drop.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "system"
+  },
+  "material": {
+    "kind": "glass",
+    "glassVariant": "regular"
+  }
+}

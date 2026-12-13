@@ -5321,6 +5321,30 @@ public struct OpenTangerineApp: App {
             exit(0)
         }
 
+        if let flagIndex = CommandLine.arguments.firstIndex(of: "--export-builtin-themes") {
+            let arguments = CommandLine.arguments
+            guard flagIndex + 1 < arguments.count else {
+                print("usage: OpenTangerine --export-builtin-themes <output-folder>")
+                exit(2)
+            }
+            let output = URL(fileURLWithPath: arguments[flagIndex + 1], isDirectory: true)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            for pack in BuiltinThemes.all {
+                let slug = pack.id.replacingOccurrences(of: "io.github.ayanatiach.", with: "")
+                let folder = output.appendingPathComponent("\(slug).otheme", isDirectory: true)
+                do {
+                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                    try encoder.encode(pack).write(to: folder.appendingPathComponent("theme.json"))
+                } catch {
+                    print("✗ \(pack.id): \(error.localizedDescription)")
+                    exit(1)
+                }
+            }
+            print("Exported \(BuiltinThemes.all.count) built-in themes to \(output.path)")
+            exit(0)
+        }
+
         if CommandLine.arguments.contains("--test-stability") {
             print("==> Running OpenTangerine Stability Tests…")
             let theme = ThemeManager.shared

@@ -1,0 +1,60 @@
+name: Bug report
+description: Something isn't working
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: OpenTangerine version
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Mac
+      options:
+        - Apple silicon
+        - Intel
+    validations:
+      required: false
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme in use
+      options:
+        - Tangerine Sunset
+        - Liquid Glass
+        - Cyber Cyan
+        - Neon Violet
+        - Emerald Mint
+        - Solar Gold
+        - Monochrome
+        - Community theme
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+    validations:
+      required: false

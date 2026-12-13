@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.emerald-mint",
+  "name": "Emerald Mint",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Fresh botanical mint & emerald",
+  "symbol": "leaf.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#14CC85",
+    "accentLight": "#66F0B8"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#14CC856B"
+  }
+}

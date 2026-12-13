@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Themes/schema/otheme-v1.schema.json",
+  "title": "OpenTangerine theme pack (v1)",
+  "description": "The theme.json manifest inside a <name>.otheme folder. Theme packs are data only; they cannot run code. Stricter than the app: unknown keys are rejected here so typos are caught, although the app itself ignores them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "author",
+    "license",
+    "description",
+    "colors",
+    "material"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional editor hint pointing at this schema, for example \"../schema/otheme-v1.schema.json\". The app ignores it.",
+      "examples": [
+        "../schema/otheme-v1.schema.json"
+      ]
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of the theme pack format. Must be 1."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+      "description": "Unique reverse-DNS identifier in lowercase, for example io.github.yourname.my-theme. Must be unique across all packs. The prefix io.github.ayanatiach. is reserved for built-in themes.",
+      "examples": [
+        "io.github.yourname.sunset-pink"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Display name shown on the theme card, 1 to 40 characters.",
+      "examples": [
+        "Sunset Pink"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of this theme pack, for example 1.0.0.",
+      "examples": [
+        "1.0.0"
+      ]
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "description": "Who made the theme.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Author name or handle.",
+          "examples": [
+            "Your Name"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "description": "Optional link to the author's page, for example a GitHub profile.",
+          "examples": [
+            "https://github.com/yourname"
+          ]
+        }
+      }
+    },
+    "license": {
+      "type": "string",
+      "enum": [
+        "MIT",
+        "CC0-1.0",
+        "CC-BY-4.0"
+      ],
+      "description": "SPDX license identifier for the theme. Community packs may use MIT, CC0-1.0 or CC-BY-4.0.",
+      "examples": [
+        "MIT"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "One short sentence describing the look of the theme.",
+      "examples": [
+        "Warm pink fading into dusk purple"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "description": "Optional SF Symbol name used as the theme icon. Falls back to paintpalette.fill if the name is unknown.",
+      "examples": [
+        "sparkles",
+        "drop.fill"
+      ]
+    },
+    "minAppVersion": {
+      "type": "string",
+      "pattern": "^[vV]?[0-9]+(\\.[0-9]+)*$",
+      "description": "Optional minimum OpenTangerine version needed, as a dotted version such as 1.2.0. Older apps will show the pack as unavailable.",
+      "examples": [
+        "1.2.0"
+      ]
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accent"
+      ],
+      "description": "Colors used across the app.",
+      "properties": {
+        "accent": {
+          "$ref": "#/$defs/accentColor",
+          "description": "Main accent color: #RRGGBB, #RRGGBBAA, or \"system\" to follow the Mac's accent color.",
+          "examples": [
+            "#F04D1F",
+            "system"
+          ]
+        },
+        "accentLight": {
+          "$ref": "#/$defs/hexColor",
+          "description": "Optional lighter companion to the accent, #RRGGBB or #RRGGBBAA. When omitted the app blends the accent 35% toward white.",
+          "examples": [
+            "#FF8F3D"
+          ]
+        },
+        "onAccent": {
+          "$ref": "#/$defs/hexColor",
+          "description": "Optional color for text and icons drawn on accent fills, #RRGGBB or #RRGGBBAA (\"system\" is not allowed). The app ignores it if its WCAG contrast against the accent is below 3.0 and picks white or black instead.",
+          "examples": [
+            "#FFFFFF"
+          ]
+        }
+      }
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "Surface material used for cards and panels.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "glass",
+            "frosted",
+            "solid"
+          ],
+          "description": "glass is Apple Liquid Glass (macOS 26+, emulated on older macOS), frosted is the classic OpenTangerine material, solid is opaque with no transparency."
+        },
+        "glassVariant": {
+          "type": "string",
+          "enum": [
+            "regular",
+            "clear"
+          ],
+          "description": "Optional glass flavor, only meaningful when kind is glass. Defaults to regular."
+        },
+        "tint": {
+          "$ref": "#/$defs/hexColor",
+          "description": "Optional tint laid over the material, usually #RRGGBBAA with a low alpha.",
+          "examples": [
+            "#FF8F3D33"
+          ]
+        }
+      }
+    },
+    "wheel": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional settings for the radial wheel.",
+      "properties": {
+        "glow": {
+          "$ref": "#/$defs/hexColor",
+          "description": "Optional ambient glow behind the radial wheel, usually #RRGGBBAA. Omit for no glow.",
+          "examples": [
+            "#F04D1F6B"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+      "description": "A color written as #RRGGBB or #RRGGBBAA (hexadecimal).",
+      "examples": [
+        "#F04D1F",
+        "#F04D1F6B"
+      ]
+    },
+    "accentColor": {
+      "description": "A hex color or the string \"system\".",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hexColor"
+        },
+        {
+          "type": "string",
+          "const": "system"
+        }
+      ],
+      "examples": [
+        "#F04D1F",
+        "system"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.neon-violet",
+  "name": "Neon Violet",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Luminous ultraviolet & magenta",
+  "symbol": "sparkles",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#AD52FA",
+    "accentLight": "#E085FF",
+    "onAccent": "#FFFFFF"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#AD52FA6B"
+  }
+}

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  themes:
+    name: Theme packs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install jsonschema
+        run: python -m pip install jsonschema
+      - name: Validate theme packs
+        run: python scripts/validate_themes.py
+
+  build:
+    name: Build and self-test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain versions
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Build
+        run: swift build -c release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install jsonschema
+        run: python -m pip install jsonschema
+      - name: Built-in themes match Themes/
+        run: |
+          swift run -c release OpenTangerine --export-builtin-themes "$RUNNER_TEMP/builtin-themes"
+          python scripts/validate_themes.py --compare-builtins "$RUNNER_TEMP/builtin-themes"
+      - name: Stability self-test
+        timeout-minutes: 10
+        run: swift run -c release OpenTangerine --test-stability

@@ -1,0 +1,28 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.your-github-username.my-theme",
+  "name": "My Theme",
+  "version": "1.0.0",
+  "author": {
+    "name": "Your Name",
+    "url": "https://github.com/your-github-username"
+  },
+  "license": "MIT",
+  "description": "One line about your theme",
+  "symbol": "paintbrush.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#3A86FF",
+    "accentLight": "#8AB6FF",
+    "onAccent": "#FFFFFF"
+  },
+  "material": {
+    "kind": "glass",
+    "glassVariant": "regular",
+    "tint": "#3A86FF26"
+  },
+  "wheel": {
+    "glow": "#3A86FF40"
+  }
+}

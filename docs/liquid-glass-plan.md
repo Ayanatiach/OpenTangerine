@@ -1,6 +1,6 @@
 # Liquid Glass rework & open theme packs — implementation plan
 
-Target: v1.2.0. Status: plan, not started.
+Target: v1.2.0. Status: shipped in 1.2.0 (see [As shipped](#as-shipped) for differences from this plan).
 
 ## Goals
 1. Liquid Glass looks and behaves like Apple's: real refraction, specular rim, adaptive tint, interactive hover and press.
@@ -128,3 +128,11 @@ Builds run on the Mac (`swift build`), not in the Linux shell.
 - Glass inside the borderless clear `WheelPanel` must sample the desktop/Finder behind it; check in step 4 before building the wheel on it.
 - Tier B cannot refract real background content; it is close to Apple's look, not identical. The README should say so.
 - Several live glass shapes cost GPU; keep the wheel to at most 3 at once.
+
+## As shipped
+Differences between this plan and 1.2.0:
+- The `onAccent` contrast threshold is 3:1 (bold UI labels), not 4.5:1.
+- Large content windows use full-window glass for now. Toolbar-only glass is not done yet.
+- Unhovered wheel slices are not separate glass. Only the hovered slice is.
+- `preview.png` is not displayed in the app yet.
+- Double-click install of an `.otheme` folder is not done yet. Use Install Theme… or the Themes folder.

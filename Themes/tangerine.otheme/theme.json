@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.tangerine",
+  "name": "Tangerine Sunset",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Citrus orange with warm glow",
+  "symbol": "sun.max.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#F04D1F",
+    "accentLight": "#FF8F3D",
+    "onAccent": "#FFFFFF"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#F04D1F6B"
+  }
+}

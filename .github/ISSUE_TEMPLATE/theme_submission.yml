@@ -1,0 +1,58 @@
+name: Theme submission
+description: Share a theme you made
+labels: ["theme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for making a theme! The fastest way to get it in is a pull request that adds your `.otheme` folder under `Themes/` — see docs/THEMES.md. Use this form if you'd rather share it here first.
+  - type: input
+    id: theme-name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: input
+    id: theme-link
+    attributes:
+      label: Link to your .otheme folder or repo
+    validations:
+      required: true
+  - type: dropdown
+    id: material
+    attributes:
+      label: Material
+      options:
+        - glass
+        - frosted
+        - solid
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: License
+      options:
+        - MIT
+        - CC0-1.0
+        - CC-BY-4.0
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Show the radial wheel and the settings window, in light and dark mode if you can
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: "theme.json passes `python3 scripts/validate_themes.py`"
+          required: true
+        - label: "I made this theme and can license it under the license above"
+          required: true
+        - label: "The pack contains only theme.json, an optional preview.png, and optionally README/LICENSE"
+          required: true

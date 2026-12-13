@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.cyber-cyan",
+  "name": "Cyber Cyan",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Vibrant electric neon cyan",
+  "symbol": "bolt.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#00D9F2",
+    "accentLight": "#73F2FF"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#00D9F26B"
+  }
+}

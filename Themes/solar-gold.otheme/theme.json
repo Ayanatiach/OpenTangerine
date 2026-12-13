@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/otheme-v1.schema.json",
+  "schemaVersion": 1,
+  "id": "io.github.ayanatiach.solar-gold",
+  "name": "Solar Gold",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ayanatiach",
+    "url": "https://github.com/Ayanatiach"
+  },
+  "license": "MIT",
+  "description": "Radiant amber & golden warmth",
+  "symbol": "flame.fill",
+  "minAppVersion": "1.2.0",
+  "colors": {
+    "accent": "#FAA81F",
+    "accentLight": "#FFD161"
+  },
+  "material": {
+    "kind": "frosted"
+  },
+  "wheel": {
+    "glow": "#FAA81F6B"
+  }
+}
