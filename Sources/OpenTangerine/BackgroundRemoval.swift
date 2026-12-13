@@ -368,7 +368,7 @@ public struct BackgroundRemovalEditorView: View {
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(currentMode == mode ? theme.accent : Color.primary.opacity(0.05))
                         )
-                        .foregroundColor(currentMode == mode ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+                        .foregroundColor(currentMode == mode ? theme.onAccent : .primary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -577,7 +577,7 @@ public struct BackgroundRemovalEditorView: View {
                         }
                         .padding(.horizontal, 24).padding(.vertical, 8)
                         .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                        .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                        .foregroundColor(theme.onAccent)
                     }
                     .buttonStyle(.plain)
                     .disabled(isProcessing)

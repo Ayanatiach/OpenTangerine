@@ -1095,7 +1095,7 @@ public struct VideoInspectorView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                    .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                    .foregroundColor(theme.onAccent)
                 }
                 .buttonStyle(.plain)
             }

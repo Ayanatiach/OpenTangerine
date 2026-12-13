@@ -1568,7 +1568,7 @@ public struct FolderInspectorView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                    .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                    .foregroundColor(theme.onAccent)
                 }
                 .buttonStyle(.plain)
             }
@@ -1707,229 +1707,8 @@ public enum WheelGeometry {
     public static let gapDegrees: Double = 3.5
 }
 
-// MARK: - Theme System & Liquid Glass Customization
-
-public enum ThemePreset: String, CaseIterable, Identifiable {
-    case tangerine = "Tangerine"
-    case liquidGlass = "Liquid Glass"
-    case cyberCyan = "Cyber Cyan"
-    case neonViolet = "Neon Violet"
-    case emeraldMint = "Emerald Mint"
-    case solarGold = "Solar Gold"
-    case monochrome = "Monochrome"
-
-    public var id: String { rawValue }
-    public var name: String { rawValue }
-
-    public var systemIcon: String {
-        switch self {
-        case .tangerine: return "sun.max.fill"
-        case .liquidGlass: return "drop.fill"
-        case .cyberCyan: return "bolt.fill"
-        case .neonViolet: return "sparkles"
-        case .emeraldMint: return "leaf.fill"
-        case .solarGold: return "flame.fill"
-        case .monochrome: return "circle.lefthalf.filled"
-        }
-    }
-
-    public var accent: Color {
-        switch self {
-        case .tangerine:
-            return Color(red: 0.94, green: 0.30, blue: 0.12)
-        case .liquidGlass:
-            return Color(red: 0.15, green: 0.65, blue: 0.98)
-        case .cyberCyan:
-            return Color(red: 0.0, green: 0.85, blue: 0.95)
-        case .neonViolet:
-            return Color(red: 0.68, green: 0.32, blue: 0.98)
-        case .emeraldMint:
-            return Color(red: 0.08, green: 0.80, blue: 0.52)
-        case .solarGold:
-            return Color(red: 0.98, green: 0.66, blue: 0.12)
-        case .monochrome:
-            return Color(white: 0.92)
-        }
-    }
-
-    public var accentLight: Color {
-        switch self {
-        case .tangerine:
-            return Color(red: 1.0, green: 0.56, blue: 0.24)
-        case .liquidGlass:
-            return Color(red: 0.65, green: 0.88, blue: 1.0)
-        case .cyberCyan:
-            return Color(red: 0.45, green: 0.95, blue: 1.0)
-        case .neonViolet:
-            return Color(red: 0.88, green: 0.52, blue: 1.0)
-        case .emeraldMint:
-            return Color(red: 0.40, green: 0.94, blue: 0.72)
-        case .solarGold:
-            return Color(red: 1.0, green: 0.82, blue: 0.38)
-        case .monochrome:
-            return Color(white: 1.0)
-        }
-    }
-
-    public var description: String {
-        switch self {
-        case .tangerine: return "Citrus orange with warm glow"
-        case .liquidGlass: return "Fluid frosted glass & specular highlights"
-        case .cyberCyan: return "Vibrant electric neon cyan"
-        case .neonViolet: return "Luminous ultraviolet & magenta"
-        case .emeraldMint: return "Fresh botanical mint & emerald"
-        case .solarGold: return "Radiant amber & golden warmth"
-        case .monochrome: return "Clean minimalist slate & frosty white"
-        }
-    }
-}
-
-@MainActor
-public final class ThemeManager: ObservableObject {
-    public static let shared = ThemeManager()
-
-    @Published public var currentTheme: ThemePreset {
-        didSet {
-            UserDefaults.standard.set(currentTheme.rawValue, forKey: "OpenTangerine.selectedThemePreset")
-        }
-    }
-
-    /// Opacity of the liquid glass base material (0.10 ... 0.90).
-    /// Lower value = more translucent, higher value = more frosted.
-    @Published public var liquidGlassOpacity: Double {
-        didSet {
-            UserDefaults.standard.set(liquidGlassOpacity, forKey: "OpenTangerine.liquidGlassOpacity")
-        }
-    }
-
-    /// Whether to respect and adapt to macOS System Settings (Reduce Transparency)
-    @Published public var syncWithSystemSettings: Bool {
-        didSet {
-            UserDefaults.standard.set(syncWithSystemSettings, forKey: "OpenTangerine.syncWithSystemSettings")
-        }
-    }
-
-    /// Live state of macOS System Settings -> Accessibility -> Display -> Reduce Transparency
-    @Published public private(set) var systemReduceTransparency: Bool = false
-
-    private init() {
-        let savedPreset = UserDefaults.standard.string(forKey: "OpenTangerine.selectedThemePreset")
-        self.currentTheme = savedPreset.flatMap(ThemePreset.init(rawValue:)) ?? .tangerine
-
-        let savedOpacity = UserDefaults.standard.double(forKey: "OpenTangerine.liquidGlassOpacity")
-        self.liquidGlassOpacity = savedOpacity > 0 ? savedOpacity : 0.40
-
-        if UserDefaults.standard.object(forKey: "OpenTangerine.syncWithSystemSettings") != nil {
-            self.syncWithSystemSettings = UserDefaults.standard.bool(forKey: "OpenTangerine.syncWithSystemSettings")
-        } else {
-            self.syncWithSystemSettings = true
-        }
-
-        self.systemReduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
-
-        NotificationCenter.default.addObserver(
-            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.systemReduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
-            }
-        }
-    }
-
-    public var isLiquidGlass: Bool {
-        currentTheme == .liquidGlass
-    }
-
-    public var accent: Color {
-        currentTheme.accent
-    }
-
-    public var accentLight: Color {
-        currentTheme.accentLight
-    }
-
-    public var effectiveGlassOpacity: Double {
-        if syncWithSystemSettings && systemReduceTransparency {
-            return 0.92
-        }
-        return liquidGlassOpacity
-    }
-
-    public var transparencyPercentage: Int {
-        Int(round((1.0 - effectiveGlassOpacity) * 100))
-    }
-}
-
-@MainActor
-public enum Theme {
-    public static var manager: ThemeManager { ThemeManager.shared }
-    public static var accent: Color { ThemeManager.shared.accent }
-    public static var accentLight: Color { ThemeManager.shared.accentLight }
-    public static var isLiquidGlass: Bool { ThemeManager.shared.isLiquidGlass }
-    public static var glassOpacity: Double { ThemeManager.shared.effectiveGlassOpacity }
-}
-
-public struct LiquidWindowBackground: View {
-    public var cornerRadius: CGFloat = 18
-    @ObservedObject var theme = ThemeManager.shared
-
-    public init(cornerRadius: CGFloat = 18) {
-        self.cornerRadius = cornerRadius
-    }
-
-    public var body: some View {
-        ZStack {
-            if theme.isLiquidGlass {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(.ultraThinMaterial.opacity(theme.effectiveGlassOpacity))
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.18 * (1.0 - theme.effectiveGlassOpacity * 0.7)),
-                                Color.cyan.opacity(0.06 * (1.0 - theme.effectiveGlassOpacity * 0.7)),
-                                Color.clear
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.8),
-                                Color.cyan.opacity(0.35),
-                                Color.purple.opacity(0.2),
-                                Color.white.opacity(0.5)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1.2
-                    )
-            } else {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.28),
-                                Color.white.opacity(0.08),
-                                Color.primary.opacity(0.06)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1.0
-                    )
-            }
-        }
-    }
-}
+// MARK: - Theme System
+// The theme engine lives in ThemeEngine/ and the glass material in Glass/.
 
 public struct AnnularSectorShape: Shape {
     public var startAngle: Angle
@@ -2060,66 +1839,30 @@ public struct RadialWheelView: View {
         let step = 360.0 / Double(max(slices.count, 1))
         let committed = state.committedID != nil
         let glowRadius = WheelGeometry.outerRadius + 55
+        let reduceMotion = theme.system.reduceMotion
 
         ZStack {
-            // Ambient glow that blooms while something is targeted
-            Circle()
-                .fill(RadialGradient(
-                    colors: theme.isLiquidGlass
-                        ? [Color.cyan.opacity(0.38), Color.purple.opacity(0.20), Color.clear]
-                        : [theme.accent.opacity(0.42), theme.accent.opacity(0)],
-                    center: .center,
-                    startRadius: WheelGeometry.outerRadius * 0.7,
-                    endRadius: glowRadius
-                ))
-                .frame(width: glowRadius * 2, height: glowRadius * 2)
-                .opacity(state.hoveredID == nil ? 0.2 : 1)
-
-            // Frosted / Liquid Glass base disc
-            if theme.isLiquidGlass {
+            // Ambient glow (frosted themes only; Liquid Glass stays clean, like Apple's)
+            if let glow = theme.wheelGlow, !theme.system.reduceTransparency {
                 Circle()
-                    .fill(.ultraThinMaterial.opacity(theme.effectiveGlassOpacity))
-                    .background(
-                        Circle().fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.25 * (1.0 - theme.effectiveGlassOpacity * 0.7)),
-                                    Color.cyan.opacity(0.08 * (1.0 - theme.effectiveGlassOpacity * 0.7))
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    )
-                    .overlay(
-                        Circle().strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.9),
-                                    Color.cyan.opacity(0.5),
-                                    Color.purple.opacity(0.3),
-                                    Color.white.opacity(0.7)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1.5
-                        )
-                    )
-                    .frame(width: WheelGeometry.outerRadius * 2 + 12, height: WheelGeometry.outerRadius * 2 + 12)
-                    .shadow(color: Color.cyan.opacity(0.25), radius: 26, x: 0, y: 12)
-            } else {
-                Circle()
-                    .fill(.ultraThinMaterial)
-                    .overlay(
-                        Circle().strokeBorder(
-                            LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.2)],
-                                           startPoint: .top, endPoint: .bottom),
-                            lineWidth: 1.5)
-                    )
-                    .frame(width: WheelGeometry.outerRadius * 2 + 12, height: WheelGeometry.outerRadius * 2 + 12)
-                    .shadow(color: .black.opacity(0.32), radius: 26, x: 0, y: 12)
+                    .fill(RadialGradient(
+                        colors: [glow, glow.opacity(0)],
+                        center: .center,
+                        startRadius: WheelGeometry.outerRadius * 0.7,
+                        endRadius: glowRadius
+                    ))
+                    .frame(width: glowRadius * 2, height: glowRadius * 2)
+                    .opacity(state.hoveredID == nil ? 0.2 : 1)
             }
+
+            // Base disc: Apple Liquid Glass on macOS 26+, emulated or frosted elsewhere.
+            // Its specular highlight turns toward the pointer.
+            GlassSurface(
+                Circle(),
+                role: .panel,
+                highlightAngle: state.pointerActive ? .degrees(state.pointerAngle) : nil
+            )
+            .frame(width: WheelGeometry.outerRadius * 2 + 12, height: WheelGeometry.outerRadius * 2 + 12)
 
             // Slices
             ForEach(Array(slices.enumerated()), id: \.element.id) { index, slice in
@@ -2132,7 +1875,7 @@ public struct RadialWheelView: View {
                     isDimmed: committed && state.committedID != slice.id
                 )
                 .opacity(state.isPresented ? 1 : 0)
-                .scaleEffect(state.isPresented ? 1 : 0.6)
+                .scaleEffect(state.isPresented || reduceMotion ? 1 : 0.6)
                 .animation(.spring(response: 0.38, dampingFraction: 0.7)
                             .delay(state.isPresented && !committed ? Double(index) * 0.025 : 0),
                            value: state.isPresented)
@@ -2168,9 +1911,9 @@ public struct RadialWheelView: View {
                 state.onDismiss?()
             }
         }
-        .scaleEffect(state.isPresented ? 1 : (committed ? 1.08 : 0.75))
+        .scaleEffect(state.isPresented || reduceMotion ? 1 : (committed ? 1.08 : 0.75))
         .opacity(state.isPresented ? 1 : 0)
-        .rotationEffect(.degrees(state.isPresented || committed ? 0 : -15))
+        .rotationEffect(.degrees(state.isPresented || committed || reduceMotion ? 0 : -15))
         .animation(.spring(response: 0.32, dampingFraction: 0.76), value: state.isPresented)
         .animation(.spring(response: 0.22, dampingFraction: 0.62), value: state.hoveredID)
         .animation(.interpolatingSpring(stiffness: 280, damping: 24), value: state.pointerAngle)
@@ -2198,29 +1941,43 @@ struct WheelSliceView: View {
         let start = midAngle - step / 2 + WheelGeometry.gapDegrees / 2
         let end = midAngle + step / 2 - WheelGeometry.gapDegrees / 2
         let rad = midAngle * .pi / 180
-        let pop: CGFloat = isCommitted ? 16 : (isHovered ? 10 : 0)
+        let reduceMotion = theme.system.reduceMotion
+        let pop: CGFloat = reduceMotion ? 0 : (isCommitted ? 16 : (isHovered ? 10 : 0))
+        let glassHover = isHovered && theme.usesGlass && !theme.system.reduceTransparency
         let labelRadius = (WheelGeometry.innerRadius + WheelGeometry.outerRadius) / 2 + (isHovered ? 4 : 0)
         let sector = AnnularSectorShape(startAngle: .degrees(start), endAngle: .degrees(end),
                                         innerRadius: WheelGeometry.innerRadius,
                                         outerRadius: WheelGeometry.outerRadius + (isHovered ? 8 : 0))
 
         ZStack {
+            if glassHover {
+                // The hovered slice becomes its own accent-tinted piece of glass.
+                GlassSurface(
+                    sector,
+                    role: .control,
+                    tint: theme.accent.opacity(0.55),
+                    isHovered: true,
+                    isPressed: isCommitted,
+                    highlightAngle: .degrees(midAngle)
+                )
+            } else {
+                sector
+                    .fill(isHovered
+                          ? AnyShapeStyle(LinearGradient(
+                                colors: [theme.accentLight, theme.accent],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ))
+                          : AnyShapeStyle(theme.usesGlass
+                                ? Color.primary.opacity(0.05)
+                                : Color.white.opacity(0.58)))
+                    .shadow(color: theme.accent.opacity(isHovered && !theme.usesGlass ? 0.65 : 0), radius: 18)
+            }
             sector
-                .fill(isHovered
-                      ? AnyShapeStyle(LinearGradient(
-                            colors: theme.isLiquidGlass
-                                ? [Color.white.opacity(0.88), theme.accent.opacity(0.85)]
-                                : [theme.accentLight, theme.accent],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
-                      : AnyShapeStyle(theme.isLiquidGlass
-                            ? Color.white.opacity(max(0.12, 0.45 * theme.effectiveGlassOpacity))
-                            : Color.white.opacity(0.58)))
-                .shadow(color: theme.accent.opacity(isHovered ? 0.65 : 0), radius: 18)
-            sector
-                .stroke(Color.white.opacity(isHovered ? 0.95 : (theme.isLiquidGlass ? 0.35 : 0.45)),
-                        lineWidth: isHovered ? 1.5 : 1)
+                .stroke(theme.usesGlass
+                        ? Color.primary.opacity(isHovered ? 0 : 0.10)
+                        : Color.white.opacity(isHovered ? 0.95 : 0.45),
+                        lineWidth: theme.usesGlass ? 0.5 : (isHovered ? 1.5 : 1))
 
             VStack(spacing: 3) {
                 if let icon = slice.systemIcon {
@@ -2234,13 +1991,18 @@ struct WheelSliceView: View {
             }
             .frame(width: 74)
             .foregroundStyle(isHovered
-                ? (theme.currentTheme == .monochrome ? Color.black : Color.white)
-                : (theme.isLiquidGlass ? Color.primary.opacity(0.88) : Color.black.opacity(0.78)))
+                ? theme.onAccent
+                : (theme.usesGlass ? Color.primary.opacity(0.88) : Color.black.opacity(0.78)))
             .scaleEffect(isHovered ? 1.14 : 1)
             .offset(x: cos(rad) * labelRadius, y: sin(rad) * labelRadius)
         }
         .frame(width: WheelGeometry.panelSize, height: WheelGeometry.panelSize)
         .offset(x: cos(rad) * pop, y: sin(rad) * pop)
+        // Press: a quick squish around the slice's own center, like Apple's glass controls.
+        .scaleEffect(isCommitted && !reduceMotion ? 0.95 : 1,
+                     anchor: UnitPoint(x: 0.5 + cos(rad) * labelRadius / WheelGeometry.panelSize,
+                                       y: 0.5 + sin(rad) * labelRadius / WheelGeometry.panelSize))
+        .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.55), value: isCommitted)
         .opacity(isDimmed ? 0.22 : 1)
         .allowsHitTesting(false)
     }
@@ -2282,14 +2044,14 @@ struct WheelHub: View {
 
         ZStack {
             Circle()
-                .fill(theme.isLiquidGlass
-                      ? AnyShapeStyle(.ultraThinMaterial.opacity(theme.effectiveGlassOpacity))
+                .fill(theme.usesGlass
+                      ? AnyShapeStyle(Color.primary.opacity(0.06))
                       : AnyShapeStyle(.regularMaterial))
                 .overlay(Circle().strokeBorder(slice == nil
-                                               ? (theme.isLiquidGlass ? Color.white.opacity(0.8) : Color.white.opacity(0.65))
+                                               ? (theme.usesGlass ? Color.primary.opacity(0.14) : Color.white.opacity(0.65))
                                                : theme.accent,
                                                lineWidth: slice == nil ? 1 : 2.5))
-                .shadow(color: .black.opacity(0.20), radius: 10, x: 0, y: 4)
+                .shadow(color: .black.opacity(theme.usesGlass ? 0 : 0.20), radius: 10, x: 0, y: 4)
                 .frame(width: diameter, height: diameter)
                 .scaleEffect(slice == nil ? 1 : 1.08)
 
@@ -2653,7 +2415,7 @@ public struct CropEditorView: View {
                             RoundedRectangle(cornerRadius: 6)
                                 .fill(selectedPreset == preset ? theme.accent : Color.primary.opacity(0.04))
                         )
-                        .foregroundColor(selectedPreset == preset ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+                        .foregroundColor(selectedPreset == preset ? theme.onAccent : .primary)
                     }
                 }
 
@@ -2699,7 +2461,7 @@ public struct CropEditorView: View {
                         .font(.system(size: 13, weight: .bold))
                         .padding(.horizontal, 22).padding(.vertical, 7)
                         .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                        .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                        .foregroundColor(theme.onAccent)
                 }
             }
             .padding(18)
@@ -3015,7 +2777,7 @@ public struct BackgroundEditorView: View {
                             .buttonStyle(.plain)
                             .padding(.horizontal, 12).padding(.vertical, 5)
                             .background(RoundedRectangle(cornerRadius: 6).fill(selectedRatio == r ? theme.accent : Color.clear))
-                            .foregroundColor(selectedRatio == r ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+                            .foregroundColor(selectedRatio == r ? theme.onAccent : .primary)
                     }
                 }
 
@@ -3028,7 +2790,7 @@ public struct BackgroundEditorView: View {
                         .buttonStyle(.plain)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                         .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                        .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                        .foregroundColor(theme.onAccent)
                 }
             }
             .padding(20)
@@ -3630,7 +3392,7 @@ public struct MetadataInspectorView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                        .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                        .foregroundColor(theme.onAccent)
                     }
                     .buttonStyle(.plain)
                     .disabled(isStripping)
@@ -3766,6 +3528,7 @@ public struct MetadataInspectorView: View {
 
 public struct ThemeSettingsView: View {
     @ObservedObject var theme = ThemeManager.shared
+    @ObservedObject var system = SystemAppearance.shared
     public var onClose: () -> Void
     public var onCheckUpdates: (() -> Void)?
 
@@ -3807,22 +3570,22 @@ public struct ThemeSettingsView: View {
                             .foregroundColor(.secondary)
 
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                            ForEach(ThemePreset.allCases) { preset in
+                            ForEach(theme.availableThemes) { preset in
                                 themeCard(preset)
                             }
                         }
                     }
 
-                    // 2. Liquid Glass Customization Section
-                    VStack(alignment: .leading, spacing: 14) {
+                    // 2. Glass & System Appearance (follows macOS, no in-app slider)
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 6) {
                             Image(systemName: "drop.fill")
                                 .foregroundColor(theme.accent)
-                            Text("Liquid Glass Customization")
+                            Text("Glass & System Appearance")
                                 .font(.system(size: 13, weight: .bold))
                             Spacer()
-                            if theme.isLiquidGlass {
-                                Text("ACTIVE")
+                            if theme.usesGlass {
+                                Text(GlassCapability.systemGlassAvailable ? "APPLE LIQUID GLASS" : "GLASS")
                                     .font(.system(size: 9, weight: .heavy, design: .monospaced))
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Capsule().fill(theme.accent.opacity(0.18)))
@@ -3830,141 +3593,111 @@ public struct ThemeSettingsView: View {
                             }
                         }
 
-                        // Transparency slider
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("Glass Transparency")
-                                    .font(.system(size: 12, weight: .medium))
-                                Spacer()
-                                Text("\(theme.transparencyPercentage)% Transparent")
-                                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                                    .foregroundColor(theme.accent)
-                            }
-
-                            Slider(value: $theme.liquidGlassOpacity, in: 0.10...0.85, step: 0.05)
-                                .tint(theme.accent)
-
-                            HStack {
-                                Text("More Translucent").font(.caption2).foregroundColor(.secondary)
-                                Spacer()
-                                Text("More Frosted").font(.caption2).foregroundColor(.secondary)
-                            }
-
-                            // Quick preset pills
-                            HStack(spacing: 8) {
-                                presetOpacityButton(label: "Crystal (80%)", value: 0.20)
-                                presetOpacityButton(label: "Balanced (60%)", value: 0.40)
-                                presetOpacityButton(label: "Frosted (30%)", value: 0.70)
-                            }
-                            .padding(.top, 4)
-                        }
-                        .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
-
-                        // Live Interactive Preview Disc
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Live Glass Preview")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundColor(.secondary)
-
-                            ZStack {
-                                // Background texture to test transparency
-                                LinearGradient(
-                                    colors: [
-                                        Color(red: 0.96, green: 0.25, blue: 0.34),
-                                        Color(red: 0.99, green: 0.72, blue: 0.14),
-                                        Color(red: 0.20, green: 0.65, blue: 0.98),
-                                        Color(red: 0.52, green: 0.36, blue: 0.85)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                                .frame(height: 110)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                                // Floating Liquid Glass Disc
-                                Circle()
-                                    .fill(.ultraThinMaterial.opacity(theme.effectiveGlassOpacity))
-                                    .background(
-                                        Circle().fill(
-                                            LinearGradient(
-                                                colors: [
-                                                    Color.white.opacity(0.3 * (1.0 - theme.effectiveGlassOpacity * 0.7)),
-                                                    Color.cyan.opacity(0.12 * (1.0 - theme.effectiveGlassOpacity * 0.7))
-                                                ],
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            )
-                                        )
-                                    )
+                        // Live preview of the current material over a colorful backdrop
+                        ZStack {
+                            LinearGradient(
+                                colors: [
+                                    Color(red: 0.96, green: 0.25, blue: 0.34),
+                                    Color(red: 0.99, green: 0.72, blue: 0.14),
+                                    Color(red: 0.20, green: 0.65, blue: 0.98),
+                                    Color(red: 0.52, green: 0.36, blue: 0.85)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                            HStack(spacing: 16) {
+                                GlassSurface(Circle(), role: .control, backdrop: .withinWindow)
+                                    .frame(width: 64, height: 64)
                                     .overlay(
-                                        Circle().strokeBorder(
-                                            LinearGradient(
-                                                colors: [
-                                                    Color.white.opacity(0.9),
-                                                    Color.cyan.opacity(0.6),
-                                                    Color.purple.opacity(0.3),
-                                                    Color.white.opacity(0.7)
-                                                ],
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            ),
-                                            lineWidth: 2
-                                        )
+                                        Image(systemName: theme.currentTheme.systemIcon)
+                                            .font(.system(size: 22, weight: .semibold))
+                                            .foregroundStyle(.primary)
                                     )
-                                    .frame(width: 84, height: 84)
+                                GlassSurface(RoundedRectangle(cornerRadius: 16, style: .continuous), role: .panel, backdrop: .withinWindow)
+                                    .frame(width: 170, height: 64)
                                     .overlay(
-                                        VStack(spacing: 2) {
-                                            Image(systemName: "drop.fill")
-                                                .font(.system(size: 16))
-                                                .foregroundColor(.white)
-                                                .shadow(color: .black.opacity(0.4), radius: 3)
-                                            Text("\(theme.transparencyPercentage)%")
-                                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                                .foregroundColor(.white)
-                                                .shadow(color: .black.opacity(0.4), radius: 3)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(theme.currentTheme.name)
+                                                .font(.system(size: 12, weight: .bold))
+                                            Text(theme.usesGlass ? "Refracts what's behind it" : "Live preview")
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(.secondary)
                                         }
                                     )
-                                    .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 5)
                             }
                         }
+                        .frame(height: 110)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                        // macOS System Settings Connection Card
                         VStack(alignment: .leading, spacing: 8) {
-                            Toggle("Sync with macOS System Settings", isOn: $theme.syncWithSystemSettings)
-                                .font(.system(size: 12, weight: .medium))
-                                .tint(theme.accent)
-
-                            Text("Automatically adjusts when 'Reduce transparency' is toggled in macOS System Settings → Accessibility → Display.")
+                            Text("Glass follows your Mac's settings. Change them in System Settings and every OpenTangerine window updates instantly.")
                                 .font(.system(size: 11))
                                 .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             HStack(spacing: 6) {
-                                Circle()
-                                    .fill(theme.systemReduceTransparency ? Color.orange : Color.green)
-                                    .frame(width: 8, height: 8)
-                                Text(theme.systemReduceTransparency
-                                     ? "System 'Reduce Transparency' is currently ON"
-                                     : "System 'Reduce Transparency' is currently OFF")
-                                    .font(.system(size: 11, weight: .medium))
-                                    .foregroundColor(theme.systemReduceTransparency ? .orange : .secondary)
-
-                                Spacer()
-
-                                Button("Open Display Settings…") {
-                                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.universalaccess?Display") {
-                                        NSWorkspace.shared.open(url)
-                                    }
-                                }
-                                .font(.system(size: 11))
-                                .buttonStyle(.link)
+                                statusChip("Reduce Transparency", isOn: system.reduceTransparency)
+                                statusChip("Increase Contrast", isOn: system.increaseContrast)
+                                statusChip("Reduce Motion", isOn: system.reduceMotion)
                             }
-                            .padding(.top, 4)
+                            HStack(spacing: 6) {
+                                statusChip(system.isDark ? "Dark Mode" : "Light Mode", isOn: nil)
+                                if theme.currentTheme.usesSystemAccent {
+                                    statusChip("Mac Accent Color", isOn: nil)
+                                }
+                                Spacer()
+                            }
+                            HStack(spacing: 14) {
+                                Button("Accessibility Settings…") {
+                                    if let url = SystemAppearance.accessibilitySettingsURL { NSWorkspace.shared.open(url) }
+                                }
+                                Button("Appearance Settings…") {
+                                    if let url = SystemAppearance.appearanceSettingsURL { NSWorkspace.shared.open(url) }
+                                }
+                            }
+                            .font(.system(size: 11))
+                            .buttonStyle(.link)
                         }
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
                     }
+
+                    // 2b. Community theme packs
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "square.stack.3d.up.fill")
+                                .foregroundColor(theme.accent)
+                            Text("Community Themes")
+                                .font(.system(size: 13, weight: .bold))
+                            Spacer()
+                        }
+                        Text("Themes are small .otheme folders anyone can make and share. Put them in the Themes folder and they load instantly.")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            pillButton("Install Theme…", icon: "plus") { theme.installThemes() }
+                            pillButton("Open Themes Folder", icon: "folder") { theme.openThemesFolder() }
+                            pillButton("Reload", icon: "arrow.clockwise") { theme.reloadThemes() }
+                        }
+                        if !theme.invalidThemes.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(theme.invalidThemes) { pack in
+                                    HStack(alignment: .top, spacing: 6) {
+                                        Image(systemName: "exclamationmark.triangle.fill")
+                                            .font(.system(size: 10))
+                                            .foregroundColor(.orange)
+                                        Text("\(pack.folderName): \(pack.reason)")
+                                            .font(.system(size: 10.5))
+                                            .foregroundColor(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
 
                     // 3. Video Transcoding Engine Section
                     VStack(alignment: .leading, spacing: 12) {
@@ -4051,9 +3784,7 @@ public struct ThemeSettingsView: View {
             HStack {
                 Button("Reset Defaults") {
                     withAnimation {
-                        theme.currentTheme = .tangerine
-                        theme.liquidGlassOpacity = 0.40
-                        theme.syncWithSystemSettings = true
+                        theme.currentTheme = BuiltinThemes.tangerine
                     }
                 }
                 .font(.system(size: 12))
@@ -4068,7 +3799,7 @@ public struct ThemeSettingsView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.horizontal, 16).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 7).fill(theme.accent))
-                .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                .foregroundColor(theme.onAccent)
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14)
@@ -4114,8 +3845,8 @@ public struct ThemeSettingsView: View {
     }
 
     @ViewBuilder
-    private func themeCard(_ preset: ThemePreset) -> some View {
-        let isSelected = theme.currentTheme == preset
+    private func themeCard(_ preset: ThemePack) -> some View {
+        let isSelected = theme.currentTheme.id == preset.id
         Button {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 theme.currentTheme = preset
@@ -4129,7 +3860,7 @@ public struct ThemeSettingsView: View {
                         .frame(width: 28, height: 28)
                     Image(systemName: preset.systemIcon)
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(preset == .monochrome ? .black : .white)
+                        .foregroundColor(preset.onAccent)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -4137,15 +3868,22 @@ public struct ThemeSettingsView: View {
                         Text(preset.name)
                             .font(.system(size: 12, weight: isSelected ? .bold : .medium))
                             .foregroundColor(.primary)
-                        if preset == .liquidGlass {
+                        if preset.usesGlass {
                             Text("GLASS")
                                 .font(.system(size: 8, weight: .heavy, design: .monospaced))
                                 .padding(.horizontal, 4).padding(.vertical, 1)
                                 .background(Capsule().fill(Color.cyan.opacity(0.2)))
                                 .foregroundColor(.cyan)
                         }
+                        if !preset.isBuiltIn {
+                            Text("COMMUNITY")
+                                .font(.system(size: 8, weight: .heavy, design: .monospaced))
+                                .padding(.horizontal, 4).padding(.vertical, 1)
+                                .background(Capsule().fill(Color.primary.opacity(0.10)))
+                                .foregroundColor(.secondary)
+                        }
                     }
-                    Text(preset.description)
+                    Text(preset.isBuiltIn ? preset.description : "by \(preset.author.name) · \(preset.description)")
                         .font(.system(size: 9.5))
                         .foregroundColor(.secondary)
                         .lineLimit(1)
@@ -4169,18 +3907,34 @@ public struct ThemeSettingsView: View {
     }
 
     @ViewBuilder
-    private func presetOpacityButton(label: String, value: Double) -> some View {
-        let isCurrent = abs(theme.liquidGlassOpacity - value) < 0.03
-        Button {
-            withAnimation {
-                theme.liquidGlassOpacity = value
+    private func statusChip(_ label: String, isOn: Bool?) -> some View {
+        let text: String = {
+            guard let isOn else { return label }
+            return "\(label): \(isOn ? "On" : "Off")"
+        }()
+        HStack(spacing: 4) {
+            if let isOn {
+                Circle()
+                    .fill(isOn ? Color.orange : Color.green.opacity(0.8))
+                    .frame(width: 6, height: 6)
             }
-        } label: {
-            Text(label)
-                .font(.system(size: 10, weight: isCurrent ? .bold : .regular))
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(RoundedRectangle(cornerRadius: 6).fill(isCurrent ? theme.accent : Color.primary.opacity(0.06)))
-                .foregroundColor(isCurrent ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+            Text(text)
+        }
+        .font(.system(size: 10, weight: .medium))
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(Capsule().fill(Color.primary.opacity(0.06)))
+    }
+
+    @ViewBuilder
+    private func pillButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                Text(title)
+            }
+            .font(.system(size: 10.5, weight: .medium))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.06)))
         }
         .buttonStyle(.plain)
     }
@@ -4245,7 +3999,7 @@ public final class AppUpdateService: ObservableObject {
         if let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String, !v.isEmpty {
             return v
         }
-        return "1.1.0"
+        return "1.2.0"
     }
 
     @Published public var state: UpdateState = .idle
@@ -4603,7 +4357,7 @@ public struct UpdateView: View {
                 .font(.system(size: 11.5, weight: .semibold))
                 .padding(.horizontal, 16).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 7).fill(theme.accent))
-                .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                .foregroundColor(theme.onAccent)
             }
         }
     }
@@ -4682,7 +4436,7 @@ public struct UpdateView: View {
                 .font(.system(size: 11.5, weight: .semibold))
                 .padding(.horizontal, 14).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 7).fill(theme.accent))
-                .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                .foregroundColor(theme.onAccent)
             }
         }
     }
@@ -4769,7 +4523,7 @@ public struct UpdateView: View {
                 .font(.system(size: 11.5, weight: .semibold))
                 .padding(.horizontal, 14).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 7).fill(theme.accent))
-                .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                .foregroundColor(theme.onAccent)
             }
         }
     }
@@ -5570,21 +5324,45 @@ public struct OpenTangerineApp: App {
         if CommandLine.arguments.contains("--test-stability") {
             print("==> Running OpenTangerine Stability Tests…")
             let theme = ThemeManager.shared
-            for preset in ThemePreset.allCases {
-                theme.currentTheme = preset
-                assert(theme.currentTheme == preset)
-                _ = theme.accent
-                _ = theme.isLiquidGlass
-                _ = theme.effectiveGlassOpacity
+            // These checks also run in release builds (assert() would be compiled out).
+            func check(_ condition: Bool, _ message: String) {
+                if !condition {
+                    print("  ✗ \(message)")
+                    exit(1)
+                }
             }
-            print("  ✓ Theme preset switching: OK")
+            for pack in theme.availableThemes {
+                theme.currentTheme = pack
+                check(theme.currentTheme.id == pack.id, "Switching to \(pack.id)")
+                _ = theme.accent
+                _ = theme.onAccent
+                _ = theme.usesGlass
+                let encoded = try? JSONEncoder().encode(pack)
+                let decoded = encoded.flatMap { try? JSONDecoder().decode(ThemePack.self, from: $0) }
+                check(decoded?.id == pack.id && decoded?.colors == pack.colors && decoded?.material == pack.material,
+                      "theme.json round-trip for \(pack.id)")
+            }
+            for pack in BuiltinThemes.all {
+                check(pack.validationProblems(appVersion: "99.0.0").isEmpty, "Built-in theme is valid: \(pack.id)")
+            }
+            print("  ✓ Theme pack switching & round-trip: OK")
+
+            let badPack = #"{"schemaVersion": 1, "id": "Bad Id", "name": "", "version": "1.0.0", "author": {"name": "x"}, "license": "MIT", "description": "", "colors": {"accent": "orange"}, "material": {"kind": "glass"}}"#
+            if let bad = try? JSONDecoder().decode(ThemePack.self, from: Data(badPack.utf8)) {
+                check(bad.validationProblems(appVersion: "99.0.0").count >= 3, "Invalid theme packs are rejected")
+            } else {
+                check(false, "Theme pack decoding")
+            }
+            check(ThemeColor.parse("#F04D1F") != nil && ThemeColor.parse("#F04D1F6B") != nil && ThemeColor.parse("F04D1F") == nil,
+                  "Hex color parsing")
+            check(ThemeColor.compareVersions("1.10.0", "1.2.0") == .orderedDescending, "Version comparison")
+            print("  ✓ Theme pack validation: OK")
 
             let coord = AppCoordinator()
             coord.openSettings()
-            theme.currentTheme = .liquidGlass
-            theme.liquidGlassOpacity = 0.50
-            theme.currentTheme = .monochrome
-            theme.currentTheme = .tangerine
+            theme.currentTheme = BuiltinThemes.liquidGlass
+            theme.currentTheme = BuiltinThemes.monochrome
+            theme.currentTheme = BuiltinThemes.tangerine
             coord.closeEditor()
             print("  ✓ Theme settings open/close/switch: OK")
 
@@ -5956,22 +5734,17 @@ public struct OpenTangerineApp: App {
                 }
                 Divider()
                 Menu("Theme") {
-                    ForEach(ThemePreset.allCases) { preset in
+                    ForEach(theme.availableThemes) { preset in
                         Button {
                             theme.currentTheme = preset
                         } label: {
-                            if theme.currentTheme == preset {
+                            if theme.currentTheme.id == preset.id {
                                 Text("✓ \(preset.name)")
                             } else {
                                 Text(preset.name)
                             }
                         }
                     }
-                }
-                if theme.isLiquidGlass {
-                    Text("• Glass: \(theme.transparencyPercentage)% Transparent")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
                 }
                 Button("Theme & Appearance Settings…") {
                     coordinator.openSettings()

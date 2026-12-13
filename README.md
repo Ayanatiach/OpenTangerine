@@ -9,10 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ayanatiach/OpenTangerine/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.0-FF6B35?style=flat-square&logo=apple" alt="Latest Release"></a>
+  <a href="https://github.com/Ayanatiach/OpenTangerine/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-FF6B35?style=flat-square&logo=apple" alt="Latest Release"></a>
   <img src="https://img.shields.io/badge/platform-macOS%2013%2B-blue?style=flat-square" alt="Platform macOS 13+">
   <img src="https://img.shields.io/badge/arch-Universal%20(arm64%20%2B%20x86__64)-darkblue?style=flat-square" alt="Universal Binary">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License MIT"></a>
+  <a href="https://hub.xerj.org/contributors/Ayanatiach"><img src="https://img.shields.io/badge/XERJ%20Corpus%20Hub-selected-5B2BE0?style=flat-square" alt="Selected for the XERJ Corpus Hub"></a>
 </p>
 
 ---
@@ -121,13 +122,13 @@ Drag any folder or ZIP archive in Finder and hold **Shift (⇧)**:
 - **Unzip Archive**: Seamless decompression with auto-collision naming.
 - **Folder / Archive Info**: Deep file inspector revealing recursive file/folder counts, nesting depth, disk space vs. logical size, file type breakdowns, largest files, POSIX permissions, and last-modified timestamps.
 
-### 🎨 Draggable Themes & Liquid Glass
+### 🎨 Liquid Glass, System Appearance & Community Theme Packs
 
 Customize the look and feel from the menu bar or **Theme & Appearance Settings** (`⌘,`):
-- **Draggable Window**: Move and reposition the settings window anywhere on screen just like standard macOS windows.
-- **Tangerine Sunset**: The signature citrus orange with warm amber glow.
-- **Liquid Glass**: Translucent fluid glass with specular iridescent rim and a live **customizable transparency slider** (Crystal, Balanced, Frosted) that connects to macOS System Settings (*Accessibility → Display → Reduce Transparency*).
-- **Cyber Cyan**, **Neon Violet**, **Emerald Mint**, **Solar Gold**, and **Monochrome**.
+- **True Liquid Glass & Emulated Glass**: Uses Apple's native Liquid Glass (`glassEffect`) on macOS 26+ (built with Swift 6.2+) for real refraction and adaptive tinting, and falls back to `NSVisualEffectView` behind-window blur with pointer-following specular rims and lens-edge highlights on macOS 13–15.
+- **Live macOS System Appearance Sync**: Every window and radial wheel follows macOS **Reduce Transparency**, **Increase Contrast**, **Reduce Motion**, **Light / Dark Mode**, and your **Mac Accent Color** live without manual sliders.
+- **Built-In Themes**: **Tangerine Sunset**, **Liquid Glass**, **Cyber Cyan**, **Neon Violet**, **Emerald Mint**, **Solar Gold**, and **Monochrome**.
+- **Community `.otheme` Theme Packs**: Drop `.otheme` folders (data-only `theme.json` packs) into `~/Library/Application Support/OpenTangerine/Themes/` or click **Install Theme…** in Settings — packs are validated safely and live-reloaded automatically.
 
 ### 🔄 In-App GitHub Auto-Updater (`⌘U`)
 
@@ -145,10 +146,16 @@ Keep OpenTangerine up to date directly from the app:
 - **SwiftUI View Hierarchy Teardown**: Explicitly nullifies `contentView` and detaches event tracking areas on dismiss, ensuring instantaneous ARC deallocation of modal and radial views.
 - **Background Idle Maintenance**: Automated 20-second background maintenance sweeps keep idle memory low and stable.
 
+## 🌐 Featured in the XERJ Corpus Hub
+
+A commit from this repo (multi-side crop, background removal engine, continuous squircle bevels, v1.0.5) was selected for the [XERJ Corpus Hub](https://hub.xerj.org/contributors/Ayanatiach), an open index of code solutions that AI coding agents search before writing their own. About 1,300 lines of Swift and shell across 3 files are indexed, served under this repo's [MIT license](LICENSE) with attribution to the author and this repository. [XERJ](https://github.com/xerj-org/xerj) is an open-source, AI-native search engine for code and docs.
+
+If you're building something similar on macOS (radial menus, interactive image cropping, background removal, continuous-corner squircle shapes), the implementation is open for you to read and reuse.
+
 ## 📦 Install
 
 ### Option A: Direct Download (Recommended)
-1. Download **[OpenTangerine-1.1.0-macOS.zip](https://github.com/Ayanatiach/OpenTangerine/releases/download/v1.1.0/OpenTangerine-1.1.0-macOS.zip)** from the [Releases](https://github.com/Ayanatiach/OpenTangerine/releases) page.
+1. Download **[OpenTangerine-1.2.0-macOS.zip](https://github.com/Ayanatiach/OpenTangerine/releases/download/v1.2.0/OpenTangerine-1.2.0-macOS.zip)** from the [Releases](https://github.com/Ayanatiach/OpenTangerine/releases) page.
 2. Unzip and drag **OpenTangerine.app** into your `/Applications` folder.
 3. Because the app is ad-hoc signed, on first launch **right-click → Open**, then click **Open**.
    *(Or run: `xattr -dr com.apple.quarantine /Applications/OpenTangerine.app` in Terminal)*
@@ -156,7 +163,7 @@ Keep OpenTangerine up to date directly from the app:
 
 ### Option B: One-Line Terminal Install
 ```bash
-curl -fsSL https://github.com/Ayanatiach/OpenTangerine/releases/download/v1.1.0/OpenTangerine-1.1.0-macOS.zip -o /tmp/OpenTangerine.zip && \
+curl -fsSL https://github.com/Ayanatiach/OpenTangerine/releases/download/v1.2.0/OpenTangerine-1.2.0-macOS.zip -o /tmp/OpenTangerine.zip && \
 unzip -q -o /tmp/OpenTangerine.zip -d /Applications && \
 xattr -dr com.apple.quarantine /Applications/OpenTangerine.app && \
 open -a /Applications/OpenTangerine.app
@@ -235,8 +242,11 @@ OpenTangerine/
 │   ├── OpenTangerine.swift           # App: drag monitor, radial wheel, conversion engine, UI
 │   ├── AudioConversion.swift         # Multi-format music transcoder, VLC metadata tags & album art
 │   ├── VideoConversion.swift         # Multi-format video transcoding engine & technical inspector
+│   ├── PhotoPDFStudio.swift          # Multi-photo to PDF studio with page ordering & editing
 │   ├── FileIconEditor.swift          # Custom file/folder icon studio with interactive cropper
-│   └── BackgroundRemoval.swift       # Vision AI & Magic Wand flood fill background removal engine
+│   ├── BackgroundRemoval.swift       # Vision AI & Magic Wand flood fill background removal engine
+│   ├── Glass/                        # Liquid Glass & macOS 13–15 emulated backdrop/specular surfaces
+│   └── ThemeEngine/                  # SystemAppearance, ThemePack schema, built-ins & live registry
 ├── Assets/AppIcon.png                # 1024×1024 source icon (converted to .icns at package time)
 └── scripts/package_app.sh            # Builds & bundles OpenTangerine.app (universal arm64 + x86_64)
 ```

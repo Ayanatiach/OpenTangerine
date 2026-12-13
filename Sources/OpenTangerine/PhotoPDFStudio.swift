@@ -614,7 +614,7 @@ public struct PhotoPDFStudioView: View {
                             .foregroundColor(theme.accent)
                     }
                     .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(.ultraThinMaterial))
+                    .background(GlassSurface(RoundedRectangle(cornerRadius: 12, style: .continuous), role: .control, backdrop: .withinWindow))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.red.opacity(0.5), lineWidth: 1))
                     .padding(24)
                 }
@@ -1029,7 +1029,7 @@ public struct PhotoPDFStudioView: View {
                     .font(.system(size: 11, weight: !isCropMode ? .bold : .medium))
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(RoundedRectangle(cornerRadius: 6).fill(!isCropMode ? theme.accent : Color.clear))
-                    .foregroundColor(!isCropMode ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+                    .foregroundColor(!isCropMode ? theme.onAccent : .primary)
                 }
                 .buttonStyle(.plain)
 
@@ -1044,7 +1044,7 @@ public struct PhotoPDFStudioView: View {
                     .font(.system(size: 11, weight: isCropMode ? .bold : .medium))
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(RoundedRectangle(cornerRadius: 6).fill(isCropMode ? theme.accent : Color.clear))
-                    .foregroundColor(isCropMode ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+                    .foregroundColor(isCropMode ? theme.onAccent : .primary)
                 }
                 .buttonStyle(.plain)
             }
@@ -1610,7 +1610,7 @@ public struct PhotoPDFStudioView: View {
                 .font(.system(size: 12, weight: .bold))
                 .padding(.horizontal, 18).padding(.vertical, 7)
                 .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                .foregroundColor(theme.onAccent)
             }
             .buttonStyle(.plain)
             .disabled(pages.isEmpty || isExporting)
@@ -1642,7 +1642,7 @@ public struct PhotoPDFStudioView: View {
                 }
             }
             .padding(28)
-            .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial))
+            .background(GlassSurface(RoundedRectangle(cornerRadius: 16, style: .continuous), role: .control, backdrop: .withinWindow))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
             .shadow(color: .black.opacity(0.5), radius: 20)
         }

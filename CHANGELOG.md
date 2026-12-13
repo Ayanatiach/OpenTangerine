@@ -2,6 +2,25 @@
 
 All notable changes to OpenTangerine will be documented in this file.
 
+## [1.2.0] - 2026-12-13
+
+### 🚀 Highlights
+- **Liquid Glass Rework (`GlassSurface` & `VisualEffectBackdrop`)**:
+  - Added native Apple Liquid Glass (`glassEffect`) support on macOS 26+ (built with Swift 6.2+) alongside an emulated glass fallback (`NSVisualEffectView` behind-window/within-window blur, top sheen, lens-edge band, and pointer-following `AngularGradient` specular rim) on macOS 13–15.
+  - Rebuilt `LiquidWindowBackground` on `GlassSurface`, updated radial wheel hovered slices to render as accent-tinted glass with press squish animations, and replaced raw `.ultraThinMaterial` overlays in `PhotoPDFStudio`.
+  - Cleaned up the **Liquid Glass** theme to use the user's macOS system accent color without the legacy cyan/purple glow.
+- **Live macOS System Appearance Integration (`SystemAppearance`)**:
+  - Automatically follows **Reduce Transparency**, **Increase Contrast**, **Reduce Motion**, **Light / Dark Mode**, and **Mac Accent Color** changes live across every window and wheel.
+  - Removed the manual transparency slider, opacity presets, sync toggle, and menu-bar percentage line, replacing them with live System Appearance status chips and quick links to System Settings.
+- **Data-Only Community Theme Packs (`ThemeEngine`)**:
+  - Replaced the fixed `ThemePreset` enum with `ThemePack` (schema v1 JSON manifests in `.otheme` folders), `BuiltinThemes`, `ThemeRegistry`, and `ThemeManager` with automatic migration from v1.1 defaults.
+  - Added **Install Theme…**, **Open Themes Folder**, **Reload**, live `DispatchSource` folder watching, symlink-safe manifest validation, WCAG-aware `onAccent` contrast resolution, and inline diagnostics for invalid packs.
+- **Stability & Documentation**:
+  - Expanded `--test-stability` to verify `ThemePack` switching, JSON round-trip encoding/decoding, validation rules, hex color parsing, and version comparison.
+  - Added XERJ Corpus Hub recognition badge/section to `README.md` and ignored local `build.log` in `.gitignore`.
+
+---
+
 ## [1.1.0] - 2026-10-23
 
 ### 🚀 Highlights

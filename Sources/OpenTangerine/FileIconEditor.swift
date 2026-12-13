@@ -476,7 +476,7 @@ public struct ImageCropModalView: View {
                             .font(.system(size: 12, weight: .bold))
                             .padding(.horizontal, 16).padding(.vertical, 6)
                             .background(RoundedRectangle(cornerRadius: 7).fill(theme.accent))
-                            .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                            .foregroundColor(theme.onAccent)
                         }
                         .buttonStyle(.plain)
                     }
@@ -659,7 +659,7 @@ private struct PresetButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(isSelected ? theme.accent : Color.primary.opacity(0.06))
             )
-            .foregroundColor(isSelected ? (theme.currentTheme == .monochrome ? .black : .white) : .primary)
+            .foregroundColor(isSelected ? theme.onAccent : .primary)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
     }
 }
@@ -933,7 +933,7 @@ public struct FileIconEditorView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 14).padding(.vertical, 7)
                         .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
-                        .foregroundColor(theme.currentTheme == .monochrome ? .black : .white)
+                        .foregroundColor(theme.onAccent)
                     }
                     .buttonStyle(.plain)
                     .disabled(isSaving || chosenImage == nil)
