@@ -19,11 +19,9 @@
 ---
 
 <p align="center">
-<video>
+
 https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383 width=420 controls unmuted
-  width=420
-  controls unmuted
-</video>
+
 </p>
 
 ---
