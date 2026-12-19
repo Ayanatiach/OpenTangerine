@@ -17,9 +17,13 @@
 </p>
 
 ---
+
 <p align="center">
+  
   <video src="https://github.com/user-attachments/assets/OT_Promo.mp4" width="420" height="560" controls unmuted></video>
+  
 </p>
+
 ---
 
 ## ✨ Features
