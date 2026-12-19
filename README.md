@@ -19,9 +19,15 @@
 ---
 
 <p align="center">
-  
-  <video src="https://github.com/user-attachments/assets/OT_Promo.mp4" width="420" height="560" controls unmuted></video>
-  
+  <video
+    src="https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Assets/OT_Promo4.mp4"
+    width="720"
+    height="540"
+    controls
+    unmuted
+    playsinline
+    preload="metadata">
+  </video>
 </p>
 
 ---
