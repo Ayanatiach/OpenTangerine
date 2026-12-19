@@ -24,7 +24,6 @@
     width="720"
     height="540"
     controls
-    unmuted
     playsinline
     preload="metadata">
   </video>
