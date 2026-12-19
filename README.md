@@ -17,12 +17,9 @@
 </p>
 
 <p align="center">
-  
-
-<video src=https://github.com/user-attachments/assets/a5059fef-581d-4ec4-bd63-377eb8513fb1 controls unmuted></video>
-
-
-  <br>
+  <video src=" 
+https://github.com/user-attachments/assets/46253e72-9fc1-484b-8942-ca37f20f40fe
+" width="420" controls muted></video>
 </p>
 
 ---
