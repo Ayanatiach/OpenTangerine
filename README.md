@@ -19,7 +19,9 @@
 ---
 
 <p align="center">
-  <video src="https://github.com/user-attachments/assets/46253e72-9fc1-484b-8942-ca37f20f40fe" width="420" controls muted></video>
+
+https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383
+
 </p>
 
 ---
