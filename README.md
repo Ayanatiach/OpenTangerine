@@ -19,14 +19,14 @@
 ---
 
 <p align="center">
-  <video
-    src="https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Assets/OT_Promo.mp4"
-    width="720"
-    height="540"
-    controls
-    playsinline
-    preload="metadata">
-  </video>
+<video
+  src="https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Assets/OT_Promo.mp4"
+  width="720"
+  height="540"
+  controls
+  playsinline
+  preload="metadata">
+</video>
 </p>
 
 ---
