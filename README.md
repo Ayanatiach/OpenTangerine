@@ -20,7 +20,7 @@
 
 <p align="center">
 
-<image src=https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383 width="420" height="520"></image>
+<video src=https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383 width="420" height="520"></video>
 
 </p>
 
