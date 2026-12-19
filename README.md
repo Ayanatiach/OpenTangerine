@@ -20,7 +20,7 @@
 
 <p align="center">
   <video
-    src="https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Assets/OT_Promo4.mp4"
+    src="https://raw.githubusercontent.com/Ayanatiach/OpenTangerine/main/Assets/OT_Promo.mp4"
     width="720"
     height="540"
     controls
