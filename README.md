@@ -19,7 +19,7 @@
 <p align="center">
   
 
-https://github.com/user-attachments/assets/a5059fef-581d-4ec4-bd63-377eb8513fb1
+<video src="https://github.com/user-attachments/assets/a5059fef-581d-4ec4-bd63-377eb8513fb1" width="420" controls muted></video>
 
 
   <br>
