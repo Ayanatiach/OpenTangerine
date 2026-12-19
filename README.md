@@ -20,7 +20,7 @@
 
 <p align="center">
 
-https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383 width=420 controls unmuted
+https://github.com/user-attachments/assets/df51eba8-c93b-40c6-beb6-a21fd990f383
 
 </p>
 
