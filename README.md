@@ -16,10 +16,10 @@
   <a href="https://hub.xerj.org/contributors/Ayanatiach"><img src="https://img.shields.io/badge/XERJ%20Corpus%20Hub-selected-5B2BE0?style=flat-square" alt="Selected for the XERJ Corpus Hub"></a>
 </p>
 
+---
+
 <p align="center">
-  <video src=" 
-https://github.com/user-attachments/assets/46253e72-9fc1-484b-8942-ca37f20f40fe
-" width="420" controls muted></video>
+  <video src="https://github.com/user-attachments/assets/46253e72-9fc1-484b-8942-ca37f20f40fe" width="420" controls muted></video>
 </p>
 
 ---
