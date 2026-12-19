@@ -4,7 +4,7 @@
 
 <h1 align="center">OpenTangerine</h1>
 
-<p align="center">
+<p align="centre">
   Open-source macOS radial file converter &amp; image toolkit — triggered by <b>Shift + Drag</b> in Finder.
 </p>
 
