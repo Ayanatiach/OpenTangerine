@@ -17,11 +17,12 @@
 </p>
 
 <p align="center">
-  <a href="Assets/OT_Promo.mp4">
-    <img src="Assets/OT_Promo_poster.jpg" width="320" alt="Watch the OpenTangerine promo video">
-  </a>
+  
+
+https://github.com/user-attachments/assets/a5059fef-581d-4ec4-bd63-377eb8513fb1
+
+
   <br>
-  <sub>▶ Click to watch the promo</sub>
 </p>
 
 ---
