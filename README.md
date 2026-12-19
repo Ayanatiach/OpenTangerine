@@ -16,6 +16,14 @@
   <a href="https://hub.xerj.org/contributors/Ayanatiach"><img src="https://img.shields.io/badge/XERJ%20Corpus%20Hub-selected-5B2BE0?style=flat-square" alt="Selected for the XERJ Corpus Hub"></a>
 </p>
 
+<p align="center">
+  <a href="Assets/OT_Promo.mp4">
+    <img src="Assets/OT_Promo_poster.jpg" width="320" alt="Watch the OpenTangerine promo video">
+  </a>
+  <br>
+  <sub>▶ Click to watch the promo</sub>
+</p>
+
 ---
 
 ## ✨ Features
